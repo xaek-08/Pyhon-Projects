@@ -1,5 +1,6 @@
 from cell import Cell
 import random
+import pygame
 
 class Board:
     def __init__(self,rows,cols,placed_mines=0):
@@ -7,6 +8,10 @@ class Board:
         self.cols=cols
         self.placed_mines=placed_mines
         self.grid=[]
+        self.mine_img=pygame.image.load("./mine.png")
+        self.mine_img_scale=pygame.transform.scale(self.mine_img,(40,40))
+        self.game_over=False
+        self.font = pygame.font.Font(None, 32)
         for row in range(self.rows):
             newRow=[]
             for col in range(self.cols):
@@ -62,7 +67,7 @@ class Board:
         cell.revealed=True
         
         if cell.mine:
-            print("Game Over")
+            self.game_over=True
             return
         if cell.neighbor_mines==0:
             neighbors=self.get_neighbors(row,col)
@@ -72,6 +77,7 @@ class Board:
             return
         
         print(cell.neighbor_mines)
+
 
 
 
@@ -87,13 +93,52 @@ class Board:
                     line+=str(cell.neighbor_mines)+ " "
             print(line)
 
+    def draw(self, screen, cell_size):
+        for row in range(self.rows):
+            for col in range(self.cols):
+
+                x = col * cell_size
+                y = row * cell_size
+
+                cell = self.grid[row][col]
+                if cell.revealed:
+                    color = "white"
+                    
+
+                else:
+                    color = "gray"
+
+                
+                pygame.draw.rect(
+                    screen,
+                    color,
+                    (x, y, cell_size, cell_size)
+                )
+
+                
+                pygame.draw.rect(
+                    screen,
+                    "black",
+                    (x, y, cell_size, cell_size),
+                    1
+                )
+
+                if cell.revealed and cell.neighbor_mines>0:
+                        
+                    text=self.font.render(str(cell.neighbor_mines),True,"red")
+                    screen.blit(text,(x+12,y+5))
+
+                if cell.revealed and cell.mine:
+                    screen.blit(self.mine_img_scale,(x,y))
+
+        #Game Over
+        if self.game_over:
+            game_over_text=self.font.render("Game Over!!!",True,"blue")
+            screen.blit(game_over_text,(80,150))
 
 
-b=Board(8,8)
-b.place_mines(10)
-b.calculate_counts()
-b.get_neighbors(2,5)
-b.reveal_cells(2,5)
-b.print_board()
+        
+
+
     
 
