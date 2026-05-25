@@ -68,6 +68,7 @@ class Board:
         
         if cell.mine:
             self.game_over=True
+            self.reveal_all_mines()
             return
         if cell.neighbor_mines==0:
             neighbors=self.get_neighbors(row,col)
@@ -78,7 +79,12 @@ class Board:
         
         print(cell.neighbor_mines)
 
-
+    def reveal_all_mines(self):
+        for row in range(self.rows):
+            for col in range(self.cols):
+                cell=self.grid[row][col]
+                if cell.mine:
+                    cell.revealed=True
 
 
     def print_board(self):
@@ -94,6 +100,16 @@ class Board:
             print(line)
 
     def draw(self, screen, cell_size):
+        number_colors={
+            1:"blue",
+            2:"green",
+            3:"red",
+            4:"purple",
+            5:"maroon",
+            6:"turquoise",
+            7:"black",
+            8:"orange"
+        }
         for row in range(self.rows):
             for col in range(self.cols):
 
@@ -124,8 +140,9 @@ class Board:
                 )
 
                 if cell.revealed and cell.neighbor_mines>0:
-                        
-                    text=self.font.render(str(cell.neighbor_mines),True,"red")
+                    count = cell.neighbor_mines
+                    color=number_colors[count]
+                    text=self.font.render(str(cell.neighbor_mines),True,color)
                     screen.blit(text,(x+12,y+5))
 
                 if cell.revealed and cell.mine:
