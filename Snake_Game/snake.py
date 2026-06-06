@@ -34,4 +34,7 @@ class Snake:
     def is_self_collision(self):
         head=self.body[0]
         return head in self.body[1:]
+    
+    def grow_snake(self):
+        self.grow=True
            
