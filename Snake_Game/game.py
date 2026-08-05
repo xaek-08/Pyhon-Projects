@@ -20,7 +20,15 @@ class Game:
         
 
     def update(self):
-        pass
+        self.snake.move()
+        if self.check_food_collision():
+            self.score+=1
+            self.snake.grow_snake()
+            self.food=self.generate_food()
+        if self.check_wall_collision():
+            self.game_over=True
+        if self.snake.is_self_collision():
+            self.game_over=True
 
     def check_food_collision(self):
         snake_head=self.snake.body[0]
